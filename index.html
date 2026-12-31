@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HUNTER SYSTEM | نظام الصيادين</title>
+    <link rel="manifest" href="manifest.json">
+      <meta name="theme-color" content="#a855f7">
+      
+  <style>
+    :root {
+      --bg-main: #090612;
+      --card-bg: #130e24;
+      --text-color: #f3e8ff;
+      --border-dim: #2e224d;
+      --neon-purple: #a855f7;
+      --neon-pink: #d946ef;
+    }
+    body.light-mode {
+      --bg-main: #f3f0f9;
+      --card-bg: #ffffff;
+      --text-color: #1e1035;
+      --border-dim: #d8b4fe;
+    }
+    body {
+      margin: 0; font-family: Tahoma, sans-serif;
+      background-color: var(--bg-main); color: var(--text-color);
+      min-height: 100vh; padding: 15px 15px 80px 15px;
+      box-sizing: border-box; user-select: none; transition: 0.3s;
+    }
+    .sys-card {
+      max-width: 440px; margin: 12px auto;
+      background-color: var(--card-bg);
+      border: 1.5px solid var(--border-dim);
+      border-radius: 14px; padding: 18px;
+      transition: all 0.25s ease;
+    }
+    .sys-card.glow-active, .sys-card:active {
+      border-color: var(--neon-pink);
+      box-shadow: 0 0 25px rgba(168, 85, 247, 0.6), inset 0 0 12px rgba(217, 70, 239, 0.25);
+    }
+    .input-box {
+      width: 100%; padding: 12px; margin-bottom: 12px;
+      border-radius: 10px; border: 1px solid var(--border-dim);
+      background: rgba(0,0,0,0.25); color: var(--text-color);
+      font-family: Tahoma, sans-serif; box-sizing: border-box;
+    }
+    .btn-primary {
+      width: 100%; padding: 12px; border: none; border-radius: 10px;
+      background: linear-gradient(90deg, #7e22ce, #a855f7);
+      color: white; font-weight: bold; font-size: 15px; cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-primary:active { box-shadow: 0 0 20px var(--neon-pink); transform: scale(0.98); }
+    .btn-outline {
+      background: transparent; color: #c084fc; border: 1px solid #a855f7;
+      padding: 6px 12px; border-radius: 8px; font-weight: bold; cursor: pointer;
+    }
+    .btn-outline:active { background: #a855f7; color: white; box-shadow: 0 0 15px #a855f7; }
+    .overlay-screen {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(5, 2, 12, 0.95); z-index: 50;
+      display: none; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box;
+    }
+    .hologram-modal {
+      background: #140b29; border: 2px solid #d946ef; border-radius: 16px;
+      padding: 25px; max-width: 380px; width: 100%; text-align: center;
+      box-shadow: 0 0 35px rgba(217, 70, 239, 0.6); color: white;
+    }
+    .profile-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+    .avatar-circle {
+      width: 65px; height: 65px; border-radius: 50%;
+      background: #1e1035; border: 2px solid #a855f7;
+      display: flex; justify-content: center; align-items: center;
+      font-size: 34px; cursor: pointer;
+    }
+    .xp-bar { width: 100%; height: 9px; background: #1e1b2e; border-radius: 5px; overflow: hidden; margin-top: 6px; }
+    .xp-fill { height: 100%; background: linear-gradient(90deg, #9333ea, #e879f9); width: 0%; transition: 0.3s; }
+    .quest-row {
+      background: rgba(168, 85, 247, 0.06); border: 1px solid var(--border-dim);
+      border-radius: 10px; padding: 12px; margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .quest-row.done { border-color: #22c55e; background: rgba(34, 197, 94, 0.12); }
+    .dungeon-bg { background: linear-gradient(160deg, #1b0729 0%, #090312 100%) !important; border-color: #581c87; }
+    .dungeon-gate { background: rgba(88, 28, 135, 0.2); border: 1px solid #7e22ce; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: var(--card-bg); border-top: 1.5px solid var(--border-dim);
+      display: none; justify-content: space-around; padding: 10px 0; z-index: 30;
+    }
+    .nav-btn {
+      background: none; border: none; color: #a855f7; font-family: Tahoma, sans-serif;
+      font-size: 13px; font-weight: bold; cursor: pointer; padding: 6px 14px; border-radius: 10px;
+    }
+    .nav-btn.active {
+      background: rgba(168, 85, 247, 0.2); color: var(--text-color);
+      border: 1px solid #d946ef; box-shadow: 0 0 12px rgba(217, 70, 239, 0.4);
+    }
+        /* ================= التجاوب الذكي مع جميع الشاشات (موبايل - تابلت - كمبيوتر) ================= */
+
+            /* 1. شاشات الموبايل الصغيرة (أقل من 480px) */
+                @media (max-width: 480px) {
+                      body { padding: 10px 10px 75px 10px; }
+                            .sys-card { padding: 14px; border-radius: 12px; }
+                                  .avatar-circle { width: 52px; height: 52px; font-size: 26px; }
+                                        .nav-btn { font-size: 11px; padding: 6px 8px; }
+                                              .hologram-modal { padding: 18px; }
+                                                    #chalTimerDisplay, #dungTimerDisplay { font-size: 26px !important; }
+                                                        }
+
+                                                            /* 2. شاشات التابلت والآيباد (من 600px إلى 900px) */
+                                                                @media (min-width: 600px) {
+                                                                      .sys-card { max-width: 620px; padding: 24px; }
+                                                                            .bottom-nav {
+                                                                                    max-width: 520px; margin: 0 auto 12px auto;
+                                                                                            border-radius: 16px; border: 1.5px solid var(--neon-purple);
+                                                                                                    box-shadow: 0 0 20px rgba(168, 85, 247, 0.35);
+                                                                                                          }
+                                                                                                              }
+
+                                                                                                                  /* 3. شاشات الكمبيوتر واللابتوب العريضة (أكبر من 900px) */
+                                                                                                                      @media (min-width: 900px) {
+                                                                                                                            .sys-card { max-width: 780px; padding: 28px; }
+                                                                                                                                  /* ترتيب المهام والمغارات والإكسيرات في عمودين جنب بعض على الكمبيوتر */
+                                                                                                                                        #tabQuests, #tabDungeons, #tabElixir {
+                                                                                                                                                display: grid;
+                                                                                                                                                        grid-template-columns: 1fr 1fr;
+                                                                                                                                                                gap: 12px;
+                                                                                                                                                                      }
+                                                                                                                                                                            /* جعل العناوين والأزرار الرئيسية تاخد العرض الكامل فوق الأعمدة */
+                                                                                                                                                                                  #tabQuests > div:first-child,
+                                                                                                                                                                                        #tabQuests > h4,
+                                                                                                                                                                                              #tabQuests > .btn-primary,
+                                                                                                                                                                                                    #tabDungeons > h3,
+                                                                                                                                                                                                          #tabDungeons > p,
+                                                                                                                                                                                                                #tabElixir > div:first-child,
+                                                                                                                                                                                                                      #tabElixir > p {
+                                                                                                                                                                                                                              grid-column: 1 / -1;
+                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                          .quest-row, .dungeon-gate { margin-bottom: 0; }
+                                                                                                                                                                                                                                              }
+
+  </style>
+</head>
+<body>
+  <audio id="myRealAudio" src="./system.mp3" preload="auto"></audio>
+
+
+<audio id="sysAudio" src="system.mp3" preload="auto"></audio>
+
+  <!-- 1. شاشة تسجيل الدخول / إنشاء حساب -->
+  <div id="authScreen" class="sys-card glow-active" style="margin-top: 40px; text-align: center;">
+    <h2 style="color: #c084fc; margin-top: 0;">⚔️ بوابة الصيادين</h2>
+    <p style="font-size: 13px; opacity: 0.8;" id="authSubtitle">سجّل دخولك أو أنشئ حساب صياد جديد</p>
+
+    <input type="text" id="authUser" class="input-box" placeholder="اسم الصياد (Username)">
+    <input type="password" id="authPass" class="input-box" placeholder="كلمة السر (Password)">
+
+    <button id="authMainBtn" class="btn-primary" onclick="handleAuth()">تسجيل الدخول 🚪</button>
+    <p style="font-size: 13px; margin-top: 15px;">
+      <span id="authToggleText">ليس لديك حساب؟</span>
+      <a href="#" onclick="toggleAuthMode()" style="color: #e879f9; font-weight: bold;" id="authToggleLink">إنشاء حساب جديد</a>
+    </p>
+  </div>
+
+  <!-- 2. شاشات الترحيب المتتالية -->
+  <div id="introStep1" class="overlay-screen">
+    <div class="hologram-modal">
+      <div style="color: #e879f9; font-weight: bold; margin-bottom: 8px;">⚠️ تنبيه من النظام</div>
+      <h2 style="margin: 5px 0;">لقد أصبحت الآن واحداً من الصيادين!</h2>
+      <p style="font-size: 13px; color: #d8b4fe;">اختر لقباً يميزك في ساحة القتال:</p>
+
+      <select id="titleSelect" class="input-box" style="background: #1e1035; color: white;" onchange="checkTitleChoice()">
+        <option value="صياد مبتدئ 🗡️">صياد مبتدئ 🗡️</option>
+        <option value="ذئب الليل 🐺">ذئب الليل 🐺</option>
+        <option value="فارس الظلام 🛡️">فارس الظلام 🛡️</option>
+        <option value="قاهر الوحوش 🔥">قاهر الوحوش 🔥</option>
+        <option value="king">👑 ملك الظلال / صانع اللعبة (مقفل)</option>
+      </select>
+      <p id="titleWarn" style="color: #f43f5e; font-size: 12px; font-weight: bold; min-height: 18px;"></p>
+
+      <button class="btn-primary" onclick="goToIntro2()">حسناً ✅</button>
+    </div>
+  </div>
+
+  <div id="introStep2" class="overlay-screen">
+    <div class="hologram-modal">
+      <div style="color: #e879f9; font-weight: bold; margin-bottom: 8px;">📊 بيانات الصياد الأولية</div>
+      <h2 style="color: gold; margin: 10px 0;">الرتبة: E-Rank</h2>
+      <p style="font-size: 18px; margin: 5px 0;">المستوى: <strong>Level 1</strong></p>
+      <p style="font-size: 15px; color: #c084fc;">نقاط الخبرة: <strong>0 / 100 XP</strong></p>
+      <p style="font-size: 12px; opacity: 0.8; margin-top: 12px;">أكمل المهام اليومية والمغارات لرفع مستواك وتطوير جسدك وعقلك!</p>
+      <button class="btn-primary" style="margin-top: 15px;" onclick="enterApp()">حسناً (دخول النظام) ⚡</button>
+    </div>
+  </div>
+
+  <!-- 3. التطبيق الرئيسي -->
+  <div id="mainApp" style="display: none;">
+
+    <!-- الشاشة 1: الملف الشخصي والحالة -->
+    <div id="tabProfile" class="sys-card glow-active" onclick="activateGlow(this)">
+      <div class="profile-header">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <div class="avatar-circle" id="avatarDisplay" onclick="cycleAvatar()" title="اضغط لتغيير صورة الفارس">⚔️</div>
+          <div>
+            <h3 style="margin: 0;" id="profName">الصياد</h3>
+            <small style="color: #d946ef; font-weight: bold;" id="profTitle">صياد مبتدئ 🗡️</small><br>
+            <span style="font-size: 12px; color: gold; font-weight: bold;">
+              Lv.<span id="profLvl">1</span> • <span id="profRank">E-Rank</span>
+            </span>
+          </div>
+        </div>
+        <button class="btn-outline" style="font-size: 20px; padding: 6px 10px;" onclick="openSettings()">⚙️</button>
+      </div>
+
+      <div style="font-size: 12px; display: flex; justify-content: space-between;">
+        <span>نقاط الخبرة (XP)</span>
+        <span id="profXpText">0 / 100</span>
+      </div>
+      <div class="xp-bar"><div class="xp-fill" id="profXpFill"></div></div>
+      <div style="display: flex; justify-content: space-between; background: rgba(168,85,247,0.12); padding: 10px; border-radius: 10px; margin-top: 12px; border: 1px solid var(--border-dim); font-size: 13px;">
+                <span>🪙 الفلوس: <strong id="profGold" style="color: gold;">100</strong></span>
+                        <span>⚡ الطاقة: <strong id="profEnergy" style="color: #22c55e;">100</strong>%</span>
+                                <span>🛡️ الصلابة: <strong id="profStamina" style="color: #38bdf8;">100</strong>%</span>
+                                      </div>
+
+      <h4 style="color: #c084fc; margin: 18px 0 10px 0; border-bottom: 1px solid var(--border-dim); padding-bottom: 5px;">
+        📊 قدرات الجسد والعقل (نقاط متاحة: <span id="profPts" style="color: gold;">3</span>)
+      </h4>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 13px;">
+        <div class="quest-row" style="margin:0;"><span>💪 القوة: <strong id="statStr">10</strong></span><button class="btn-outline" onclick="addStat('str')">+</button></div>
+        <div class="quest-row" style="margin:0;"><span>⚡ السرعة: <strong id="statAgi">10</strong></span><button class="btn-outline" onclick="addStat('agi')">+</button></div>
+        <div class="quest-row" style="margin:0;"><span>🛡️ التحمل: <strong id="statVit">10</strong></span><button class="btn-outline" onclick="addStat('vit')">+</button></div>
+        <div class="quest-row" style="margin:0;"><span>🧠 الذكاء: <strong id="statInt">10</strong></span><button class="btn-outline" onclick="addStat('int')">+</button></div>
+      </div>
+      <p style="font-size: 11px; opacity: 0.7; text-align: center; margin-top: 12px;">💡 اضغط على أيقونة الفارس لتغييرها</p>
+    </div>
+    <!-- الشاشة 2: المهام اليومية (تتجدد كل 42 ساعة) -->
+    <div id="tabQuests" class="sys-card" style="display: none;" onclick="activateGlow(this)">
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-dim); padding-bottom: 10px; margin-bottom: 12px;">
+        <h3 style="margin: 0; color: #c084fc;">📋 المهام المتاحة</h3>
+        <span style="font-size: 11px; background: rgba(217,70,239,0.2); padding: 4px 8px; border-radius: 6px; color: #f0abfc;">⏳ تتجدد خلال: <strong id="reset42Timer">42:00:00</strong></span>
+      </div>
+
+      <h4 style="color: #e879f9; margin: 10px 0 8px 0;">💪 تطوير الجسد واللياقة</h4>
+      <div class="quest-row" id="row_q1"><div><strong>تمرين الضغط (Push-ups)</strong><br><small><span id="val_q1">0</span>/100 عدة</small></div><button class="btn-outline" onclick="stepQuest('q1', 10, 100)">+10</button></div>
+      <div class="quest-row" id="row_q2"><div><strong>تمرين البطن (Sit-ups)</strong><br><small><span id="val_q2">0</span>/100 عدة</small></div><button class="btn-outline" onclick="stepQuest('q2', 10, 100)">+10</button></div>
+      <div class="quest-row" id="row_q3"><div><strong>تمرين السكوات (Squats)</strong><br><small><span id="val_q3">0</span>/100 عدة</small></div><button class="btn-outline" onclick="stepQuest('q3', 10, 100)">+10</button></div>
+      <div class="quest-row" id="row_q4"><div><strong>تمرين العقلة (Pull-ups)</strong><br><small><span id="val_q4">0</span>/30 عدة</small></div><button class="btn-outline" onclick="stepQuest('q4', 5, 30)">+5</button></div>
+      <div class="quest-row" id="row_q5"><div><strong>تمرين البلانك (Plank)</strong><br><small><span id="val_q5">0</span>/3 دقائق</small></div><button class="btn-outline" onclick="stepQuest('q5', 1, 3)">+1 د</button></div>
+      <div class="quest-row" id="row_q6"><div><strong>الجري / الكارديو (Running)</strong><br><small><span id="val_q6">0</span>/30 دقيقة</small></div><button class="btn-outline" onclick="stepQuest('q6', 5, 30)">+5 د</button></div>
+
+      <h4 style="color: #e879f9; margin: 16px 0 8px 0;">🧠 تطوير العقل والتركيز</h4>
+      <div class="quest-row" id="row_q7"><div><strong>📚 مذاكرة الدروس والواجبات</strong><br><small><span id="val_q7">0</span>/60 دقيقة</small></div><button class="btn-outline" onclick="stepQuest('q7', 15, 60)">+15 د</button></div>
+      <div class="quest-row" id="row_q8"><div><strong>📖 قراءة كتاب مفيد</strong><br><small><span id="val_q8">0</span>/20 صفحة</small></div><button class="btn-outline" onclick="stepQuest('q8', 5, 20)">+5 ص</button></div>
+      <div class="quest-row" id="row_q9"><div><strong>💻 كتابة كود وتدريب برمجة</strong><br><small><span id="val_q9">0</span>/45 دقيقة</small></div><button class="btn-outline" onclick="stepQuest('q9', 15, 45)">+15 د</button></div>
+      <div class="quest-row" id="row_q10"><div><strong>💧 شرب 8 أكواب ماء</strong><br><small><span id="val_q10">0</span>/8 أكواب</small></div><button class="btn-outline" onclick="stepQuest('q10', 1, 8)">+1</button></div>
+
+      <button class="btn-primary" style="margin-top: 12px;" onclick="claimAllQuests()">⚡ استلام مكافأة المهام المكتملة</button>
+    </div>
+
+    <!-- الشاشة 3: المغارات (Dungeons) -->
+        <div id="tabDungeons" class="sys-card dungeon-bg" style="display: none;" onclick="activateGlow(this)">
+      <h3 style="margin-top: 0; color: #e879f9; text-align: center;">⛩️ بوابات المغارات المظلمة</h3>
+      <p style="font-size: 12px; text-align: center; opacity: 0.85;">أتمم التحدي قبل انتهاء الوقت لكسب XP وذهب 🪙!</p>
+
+      <div class="dungeon-gate">
+        <div style="display: flex; justify-content: space-between;"><strong>🐺 مغارة الذئاب الفولاذية</strong><span style="color: #a855f7; font-weight: bold;">E-Rank</span></div>
+        <p style="font-size: 12px; margin: 6px 0;">التحدي: 40 ضغط + 40 سكوات متواصلين!</p>
+        <button class="btn-outline" style="width: 100%;" onclick="clearDungeon('مغارة الذئاب', 120, 1, 80)">⚔️ دخول (+120 XP | +80 🪙)</button>
+      </div>
+
+      <div class="dungeon-gate">
+        <div style="display: flex; justify-content: space-between;"><strong>🕷️ عرين العناكب السامة</strong><span style="color: #22c55e; font-weight: bold;">D-Rank</span></div>
+        <p style="font-size: 12px; margin: 6px 0;">التحدي: 60 تمرين بطن + 20 عقلة في جلسة واحدة!</p>
+        <button class="btn-outline" style="width: 100%;" onclick="clearDungeon('عرين العناكب', 200, 1, 150)">⚔️ دخول (+200 XP | +150 🪙)</button>
+      </div>
+
+      <div class="dungeon-gate">
+        <div style="display: flex; justify-content: space-between;"><strong>🗿 معبد الكارتينون (التمثال)</strong><span style="color: gold; font-weight: bold;">C-Rank</span></div>
+        <p style="font-size: 12px; margin: 6px 0;">التحدي: مذاكرة ساعة كاملة بتركيز تام + 2 دقيقة بلانك!</p>
+        <button class="btn-outline" style="width: 100%;" onclick="clearDungeon('معبد الكارتينون', 300, 2, 250)">⚔️ دخول (+300 XP | +250 🪙)</button>
+      </div>
+
+      <div class="dungeon-gate">
+        <div style="display: flex; justify-content: space-between;"><strong>❄️ بوابة الجليد الملعونة</strong><span style="color: #38bdf8; font-weight: bold;">B-Rank</span></div>
+        <p style="font-size: 12px; margin: 6px 0;">التحدي: جري/كارديو 25 دقيقة متواصلة بدون توقف!</p>
+        <button class="btn-outline" style="width: 100%;" onclick="clearDungeon('بوابة الجليد', 420, 2, 350)">⚔️ دخول (+420 XP | +350 🪙)</button>
+      </div>
+
+      <div class="dungeon-gate">
+        <div style="display: flex; justify-content: space-between;"><strong>🐉 قلعة فرسان الأورك الحمر</strong><span style="color: #fb923c; font-weight: bold;">A-Rank</span></div>
+        <p style="font-size: 12px; margin: 6px 0;">التحدي: 100 ضغط + 100 بطن + 100 سكوات + قراءة 15 صفحة!</p>
+        <button class="btn-outline" style="width: 100%;" onclick="clearDungeon('قلعة الأورك الحمر', 550, 3, 500)">⚔️ دخول (+550 XP | +500 🪙)</button>
+      </div>
+
+      <div class="dungeon-gate" style="border-color: #f43f5e;">
+        <div style="display: flex; justify-content: space-between;"><strong>👹 قصر الشياطين (الزعيم باران)</strong><span style="color: #f43f5e; font-weight: bold;">S-Rank</span></div>
+        <p style="font-size: 12px; margin: 6px 0;">التحدي الأسطوري: 150 ضغط + 150 بطن + 150 سكوات + ساعة مذاكرة!</p>
+        <button class="btn-outline" style="width: 100%; border-color: #f43f5e; color: #fda4af;" onclick="clearDungeon('قصر الشياطين', 800, 5, 1000)">🔥 هزيمة الزعيم (+800 XP | +1000 🪙)</button>
+      </div>
+    </div>
+    <div id="tabElixir" class="sys-card" style="display: none;" onclick="activateGlow(this)">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-dim); padding-bottom: 10px; margin-bottom: 12px;">
+                    <h3 style="margin: 0; color: #c084fc;">🧪 متجر الإكسير</h3>
+                            <span style="font-size: 13px; color: gold; font-weight: bold;">🪙 رصيدك: <span id="elixirGoldBal">100</span></span>
+                                  </div>
+                                        <p style="font-size: 12px; opacity: 0.8; margin-top: 0;">اشرب الإكسير لتجديد طاقتك وصلابتك أو رفع قدراتك!</p>
+
+                                              <div class="quest-row">
+                                                      <div><strong>⚡ إكسير استعادة الطاقة</strong><br><small>يعيد طاقتك (Energy) إلى 100% فوراً</small></div>
+                                                              <button class="btn-outline" onclick="drinkElixir('إكسير الطاقة', 40, 'energy_fill', 100)">40 🪙</button>
+                                                                    </div>
+
+                                                                          <div class="quest-row">
+                                                                                  <div><strong>🛡️ إكسير ترميم الصلابة</strong><br><small>يعيد صلابتك (Stamina) إلى 100% فوراً</small></div>
+                                                                                          <button class="btn-outline" onclick="drinkElixir('إكسير ترميم الصلابة', 40, 'stamina_fill', 100)">40 🪙</button>
+                                                                                                </div>
+
+                                                                                                      <div class="quest-row">
+                                                                                                              <div><strong>❤️ إكسير الشفاء الشامل</strong><br><small>يملى الطاقة والصلابة 100% معاً!</small></div>
+                                                                                                                      <button class="btn-outline" onclick="drinkElixir('إكسير الشفاء الشامل', 70, 'both_fill', 100)">70 🪙</button>
+                                                                                                                            </div>
+
+                                                                                                                                  <div class="quest-row">
+                                                                                                                                          <div><strong>💨 جرعة البرق والسرعة</strong><br><small>ترفع سرعتك (AGI) +2 دائماً</small></div>
+                                                                                                                                                  <button class="btn-outline" onclick="drinkElixir('جرعة البرق', 120, 'agi', 2)">120 🪙</button>
+                                                                                                                                                        </div>
+
+                                                                                                                                                              <div class="quest-row">
+                                                                                                                                                                      <div><strong>💪 جرعة قوة العمالقة</strong><br><small>ترفع قوتك (STR) +2 دائماً</small></div>
+                                                                                                                                                                              <button class="btn-outline" onclick="drinkElixir('جرعة العمالقة', 120, 'str', 2)">120 🪙</button>
+                                                                                                                                                                                    </div>
+
+                                                                                                                                                                                          <div class="quest-row">
+                                                                                                                                                                                                  <div><strong>🧠 إكسير الحكمة والتركيز</strong><br><small>يرفع الذكاء (INT) +2 دائماً</small></div>
+                                                                                                                                                                                                          <button class="btn-outline" onclick="drinkElixir('إكسير الحكمة', 120, 'int', 2)">120 🪙</button>
+                                                                                                                                                                                                                </div>
+
+                                                                                                                                                                                                                      <div class="quest-row" style="border-color: #d946ef;">
+                                                                                                                                                                                                                              <div><strong>👑 إكسير دم الملك الأسطوري</strong><br><small>يرفع كل قدراتك +3 ويملى طاقتك 100%!</small></div>
+                                                                                                                                                                                                                                      <button class="btn-outline" style="border-color: gold; color: gold;" onclick="drinkElixir('إكسير دم الملك', 400, 'king_blood', 3)">400 🪙</button>
+                                                                                                                                                                                                                                            </div>
+                                                                                                                                                                                                                                                </div>
+
+
+  
+  <!-- 4. نافذة الإعدادات -->
+  <div id="settingsModal" class="overlay-screen">
+    <div class="hologram-modal" style="text-align: right;">
+      <h3 style="margin-top: 0; color: #e879f9; text-align: center;">⚙️ إعدادات الصياد والنظام</h3>
+
+      <label style="font-size: 12px;">تغيير الاسم:</label>
+      <input type="text" id="setNewName" class="input-box" style="background:#1e1035; color:white;">
+
+      <label style="font-size: 12px;">تغيير كلمة السر:</label>
+      <input type="password" id="setNewPass" class="input-box" style="background:#1e1035; color:white;" placeholder="كلمة سر جديدة (اختياري)">
+
+      <label style="font-size: 12px;">تغيير اللقب:</label>
+      <select id="setNewTitle" class="input-box" style="background:#1e1035; color:white;" onchange="checkSettingsTitle()">
+        <option value="صياد مبتدئ 🗡️">صياد مبتدئ 🗡️</option>
+        <option value="ذئب الليل 🐺">ذئب الليل 🐺</option>
+        <option value="فارس الظلام 🛡️">فارس الظلام 🛡️</option>
+        <option value="قاهر الوحوش 🔥">قاهر الوحوش 🔥</option>
+        <option value="king">👑 ملك الظلال / صانع اللعبة (مقفل)</option>
+      </select>
+      <p id="setTitleWarn" style="color: #f43f5e; font-size: 11px; margin: -5px 0 8px 0;"></p>
+
+      <button class="btn-primary" style="margin-bottom: 10px;" onclick="saveSettings()">حفظ التعديلات ✅</button>
+      <div style="display: flex; gap: 8px; margin-bottom: 10px;">
+        <button class="btn-outline" style="flex: 1;" onclick="toggleTheme()">🌓 الوضع الليلي/النهاري</button>
+        <button class="btn-outline" style="flex: 1;" onclick="toggleMusic()">🎵 صوت المغارة</button>
+      </div>
+      <button class="btn-outline" style="width: 100%; border-color: #f43f5e; color: #fda4af; margin-bottom: 10px;" onclick="logoutUser()">🚪 تسجيل الخروج (حساب آخر)</button>
+      <button class="btn-outline" style="width: 100%;" onclick="closeSettings()">إغلاق ❌</button>
+    </div>
+  </div>
+
+  <!-- 5. نافذة تحدي التمرين والمؤقت والعقوبة -->
+  <div id="questChallengeModal" class="overlay-screen">
+    <div class="hologram-modal">
+      <div style="color: #f43f5e; font-weight: bold; margin-bottom: 6px;">⚡ تحدي النظام الإجباري</div>
+      <h3 id="chalTitle" style="margin: 5px 0; color: white;">اسم التمرين</h3>
+      <p style="font-size: 13px; color: #d8b4fe; margin: 5px 0;">
+        رتبتك الحالية: <strong id="chalRank" style="color: gold;">E-Rank</strong> | المكافأة: <strong id="chalXp" style="color: #22c55e;">+50 XP</strong>
+      </p>
+      <div style="background: rgba(244, 63, 94, 0.15); border: 1px dashed #f43f5e; padding: 10px; border-radius: 10px; margin: 12px 0;">
+        <div style="font-size: 12px; color: #fda4af;">⏳ الوقت المحدد للتنفيذ:</div>
+        <div id="chalTimerDisplay" style="font-size: 32px; font-weight: bold; color: gold; margin: 4px 0;">02:00</div>
+        <div style="font-size: 12px; color: #f43f5e; font-weight: bold;" id="chalPenaltyText">⚠️ عقوبة التأخير: الجري لمسافة 3 كم!</div>
+      </div>
+
+      <button id="btnStartChal" class="btn-primary" style="margin-bottom: 8px;" onclick="startChallengeTimer()">▶️ ابدأ التمرين الآن</button>
+      <button id="btnFinishChal" class="btn-primary" style="background: #22c55e; display: none; margin-bottom: 8px;" onclick="finishChallenge()">✅ أتممت التمرين بنجاح</button>
+      <button class="btn-outline" style="width: 100%;" onclick="closeChallengeModal()">إغلاق</button>
+    </div>
+  </div>
+  <div id="dungeonChallengeModal" class="overlay-screen">
+        <div class="hologram-modal" style="border-color: #f43f5e;">
+              <div style="color: #f43f5e; font-weight: bold; margin-bottom: 6px;">⛩️ تحدي بوابة المغارة</div>
+                    <h3 id="dungChalTitle" style="margin: 5px 0; color: white;">اسم المغارة</h3>
+                          <p style="font-size: 13px; color: #d8b4fe; margin: 5px 0;">
+                                  المكافأة: <strong id="dungChalXp" style="color: #22c55e;">+150 XP</strong>
+                                        </p>
+                                              <div style="background: rgba(244, 63, 94, 0.15); border: 1px dashed #f43f5e; padding: 12px; border-radius: 10px; margin: 12px 0;">
+                                                      <div style="font-size: 12px; color: #fda4af;">⏳ المدة المسموحة لتخليص المغارة:</div>
+                                                              <div id="dungTimerDisplay" style="font-size: 32px; font-weight: bold; color: gold; margin: 4px 0;">05:00</div>
+                                                                      <div style="font-size: 12px; color: #f43f5e; font-weight: bold;">⚠️ تحذير: إذا انتهى الوقت سينقص مستواك بمقدار 1!</div>
+                                                                            </div>
+
+                                                                                  <button id="btnStartDung" class="btn-primary" style="margin-bottom: 8px;" onclick="startDungeonTimer()">⚔️ ادخل المغارة وابدأ الوقت</button>
+                                                                                        <button id="btnFinishDung" class="btn-primary" style="background: #22c55e; display: none; margin-bottom: 8px;" onclick="finishDungeon()">✅ أتممت المغارة بنجاح</button>
+                                                                                              <button class="btn-outline" style="width: 100%;" onclick="closeDungeonModal()">انسحاب</button>
+                                                                                                  </div>
+                                                                                                    </div>
+                                                                                                      <!-- نافذة تأكيد شراء الإكسير -->
+                                                                                                        <div id="elixirConfirmModal" class="overlay-screen">
+                                                                                                            <div class="hologram-modal" style="border-color: gold;">
+                                                                                                                  <div style="color: gold; font-weight: bold; margin-bottom: 6px;">🧪 تأكيد عملية الشراء</div>
+                                                                                                                        <h3 id="elixConfirmText" style="margin: 10px 0; color: white; font-size: 16px;">هل أنت متأكد أنك تريد شراء هذا الإكسير؟</h3>
+                                                                                                                              <p id="elixConfirmPrice" style="color: #d8b4fe; font-size: 14px; margin-bottom: 18px;">التكلفة: 40 🪙</p>
+                                                                                                                              
+                                                                                                                                    <div style="display: flex; gap: 10px;">
+                                                                                                                                            <button class="btn-primary" style="flex: 1; background: #22c55e;" onclick="confirmElixirPurchase()">أجل ✅</button>
+                                                                                                                                                    <button class="btn-outline" style="flex: 1; border-color: #f43f5e; color: #fda4af;" onclick="closeElixirConfirm()">لا، لا أريد ❌</button>
+                                                                                                                                                          </div>
+                                                                                                                                                              </div>
+                                                                                                                                                                </div>
+                                                                                                                                                                
+                                                                                              
+  <!-- شريط التنقل السفلي -->
+  <div class="bottom-nav" id="bottomNav">
+    <button id="navProf" class="nav-btn active" onclick="switchTab('tabProfile', 'navProf')">👤 الملف الشخصي</button>
+    <button id="navQuest" class="nav-btn" onclick="switchTab('tabQuests', 'navQuest')">📋 المهام</button>
+    <button id="navDung" class="nav-btn" onclick="switchTab('tabDungeons', 'navDung')">⛩️ المغارات</button>
+        <button id="navElix" class="nav-btn" onclick="switchTab('tabElixir', 'navElix')">🧪 الإكسير</button>
+
+  </div>
+  <script>
+    var OWNER_PASS = "2026";
+        var audioCtx = null, bgMusicTimer = null, bgMusicPlaying = false;
+
+        // رجعنا تاني صوت (النغمة البلورية الهادية)
+        // تكة ناعمة جداً وخفيفة عند الضغط على الأزرار فقط
+        // صوت بروز شاشة النظام (Hologram Pop + Metallic Ring)
+    function playAnimeSystemDing() {
+  try {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume();
+    }
+
+    var now = audioCtx.currentTime;
+
+    // نغمة أساسية قصيرة
+    var osc1 = audioCtx.createOscillator();
+    var gain1 = audioCtx.createGain();
+
+    osc1.type = "sine";
+    osc1.frequency.setValueAtTime(740, now);
+    osc1.frequency.exponentialRampToValueAtTime(1100, now + 0.09);
+
+    gain1.gain.setValueAtTime(0.0001, now);
+    gain1.gain.linearRampToValueAtTime(0.12, now + 0.015);
+    gain1.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+
+    osc1.connect(gain1);
+    gain1.connect(audioCtx.destination);
+    osc1.start(now);
+    osc1.stop(now + 0.3);
+
+    // رنّة خفيفة بعدها
+    var osc2 = audioCtx.createOscillator();
+    var gain2 = audioCtx.createGain();
+
+    osc2.type = "triangle";
+    osc2.frequency.setValueAtTime(1480, now + 0.06);
+
+    gain2.gain.setValueAtTime(0.0001, now + 0.06);
+    gain2.gain.linearRampToValueAtTime(0.045, now + 0.075);
+    gain2.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
+
+    osc2.connect(gain2);
+    gain2.connect(audioCtx.destination);
+    osc2.start(now + 0.06);
+    osc2.stop(now + 0.22);
+  } catch (e) {
+    console.warn("تعذّر تشغيل صوت النظام:", e);
+  }
+}
+
+
+    function startDungeonMusic() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        if (bgMusicPlaying) return;
+        bgMusicPlaying = true;
+
+        var notes = [146.83, 155.56, 220.00, 174.61, 146.83, 130.81, 110.00, 146.83];
+        var step = 0;
+        bgMusicTimer = setInterval(function() {
+          if (!bgMusicPlaying) return;
+          var now = audioCtx.currentTime;
+          var osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(notes[step % notes.length], now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.06, now + 0.3);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 1.4);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + 1.45);
+          step++;
+        }, 1200);
+      } catch(e) {}
+    }
+
+    function toggleMusic() {
+      playAnimeSystemDing();
+      if (bgMusicPlaying) {
+        bgMusicPlaying = false;
+        clearInterval(bgMusicTimer);
+        alert("🔇 تم إيقاف موسيقى المغارة");
+      } else {
+        startDungeonMusic();
+        alert("🎵 تم تشغيل موسيقى المغارة الهادئة");
+      }
+    }
+
+    document.addEventListener("pointerdown", function(e) {
+      if (e.target.tagName === "BUTTON" || e.target.classList.contains("avatar-circle")) {
+        playAnimeSystemDing();
+        startDungeonMusic();
+      }
+    });
+
+    var isRegisterMode = false, currentUser = null, hunterData = null;
+
+    window.onload = function() {
+      try {
+        var lastUser = localStorage.getItem("last_logged_hunter");
+        if (lastUser) {
+          document.getElementById("authUser").value = lastUser;
+          document.getElementById("authSubtitle").innerHTML = "أهلاً بعودتك يا <strong>" + lastUser + "</strong>! اكتب كلمة السر للدخول:";
+          isRegisterMode = false;
+          document.getElementById("authMainBtn").innerHTML = "دخول بالباسورد 🔓";
+        }
+      } catch(e) {}
+    };
+
+    function toggleAuthMode() {
+      isRegisterMode = !isRegisterMode;
+      document.getElementById("authUser").value = "";
+      document.getElementById("authPass").value = "";
+      document.getElementById("authSubtitle").innerHTML = isRegisterMode ? "إنشاء حساب صياد جديد" : "تسجيل الدخول لحسابك";
+      document.getElementById("authMainBtn").innerHTML = isRegisterMode ? "إنشاء حساب صياد ⚔️" : "تسجيل الدخول 🚪";
+      document.getElementById("authToggleText").innerHTML = isRegisterMode ? "لديك حساب بالفعل؟" : "ليس لديك حساب؟";
+      document.getElementById("authToggleLink").innerHTML = isRegisterMode ? "تسجيل الدخول" : "إنشاء حساب جديد";
+    }
+
+    function handleAuth() {
+      var u = document.getElementById("authUser").value.trim();
+      var p = document.getElementById("authPass").value.trim();
+      if (u === "" || p === "") { alert("⚠️ اكتب الاسم وكلمة السر!"); return; }
+
+      var isKingName = (u === "محمد برج" || u === "محمد" || u.toLowerCase() === "mohamed" || u.toLowerCase() === "elborg");
+      if (isKingName) {
+        if (p !== OWNER_PASS) { alert("❌ كلمة سر الملك غير صحيحة! (الباسورد: " + OWNER_PASS + ")"); return; }
+        currentUser = "محمد برج";
+        var savedOwner = null;
+        try { savedOwner = localStorage.getItem("hunter_acc_محمد برج"); } catch(e) {}
+        if (savedOwner) {
+          hunterData = JSON.parse(savedOwner);
+          hunterData.isOwner = true;
+          hunterData.title = "👑 ملك الظلال / صانع النظام";
+          hunterData.avatar = "👑";
+          if (hunterData.level < 99) hunterData.level = 99;
+        } else {
+          hunterData = {
+            name: "محمد برج", pass: OWNER_PASS, title: "👑 ملك الظلال / صانع النظام", avatar: "👑",
+            level: 99, xp: 0, pts: 50, str: 99, agi: 99, vit: 99, int: 99, isOwner: true,
+            quests: { q1:0, q2:0, q3:0, q4:0, q5:0, q6:0, q7:0, q8:0, q9:0, q10:0 },
+            lastReset: Date.now()
+          };
+        }
+        saveHunter();
+        try { localStorage.setItem("last_logged_hunter", "محمد برج"); } catch(e) {}
+        document.getElementById("authScreen").style.display = "none";
+        alert("👑 تم التحقق من الهوية: أهلاً بعودتك أيها الملك وصانع النظام!");
+        enterApp();
+        return;
+      }
+
+      var storageKey = "hunter_acc_" + u, savedRaw = null;
+      try { savedRaw = localStorage.getItem(storageKey); } catch(e) {}
+
+      if (isRegisterMode) {
+        if (savedRaw) { alert("⚠️ هذا الاسم مستخدم بالفعل! اختر اسماً آخر."); return; }
+        currentUser = u;
+        hunterData = {
+          name: u, pass: p, title: "صياد مبتدئ 🗡️", avatar: "⚔️",
+          level: 1, xp: 0, pts: 3, str: 10, agi: 10, vit: 10, int: 10, isOwner: false,
+          quests: { q1:0, q2:0, q3:0, q4:0, q5:0, q6:0, q7:0, q8:0, q9:0, q10:0 },
+          lastReset: Date.now()
+        };
+        saveHunter();
+        try { localStorage.setItem("last_logged_hunter", u); } catch(e) {}
+        document.getElementById("authScreen").style.display = "none";
+        document.getElementById("introStep1").style.display = "flex";
+      } else {
+        if (!savedRaw) { alert("⚠️ الحساب غير موجود! اضغط على (إنشاء حساب جديد)."); return; }
+        var parsed = JSON.parse(savedRaw);
+        if (parsed.pass !== p) { alert("❌ كلمة السر غير صحيحة!"); return; }
+        currentUser = u; hunterData = parsed;
+        try { localStorage.setItem("last_logged_hunter", u); } catch(e) {}
+        document.getElementById("authScreen").style.display = "none";
+        enterApp();
+      }
+    }
+
+    function checkTitleChoice() {
+      var sel = document.getElementById("titleSelect");
+      var warn = document.getElementById("titleWarn");
+      if (sel.value === "king") {
+        warn.innerHTML = "⛔ هذا اللقب مخصص للملك / صانع اللعبة (محمد برج) فقط!";
+        sel.value = "صياد مبتدئ 🗡️";
+      } else {
+        warn.innerHTML = "";
+      }
+    }
+
+    function goToIntro2() {
+      hunterData.title = document.getElementById("titleSelect").value;
+      saveHunter();
+      document.getElementById("introStep1").style.display = "none";
+      document.getElementById("introStep2").style.display = "flex";
+    }
+
+    function enterApp() {
+      document.getElementById("introStep2").style.display = "none";
+      document.getElementById("mainApp").style.display = "block";
+      document.getElementById("bottomNav").style.display = "flex";
+      check42HourReset();
+      updateUI();
+    }
+
+    function saveHunter() {
+      if (!currentUser) return;
+      try { localStorage.setItem("hunter_acc_" + currentUser, JSON.stringify(hunterData)); } catch(e) {}
+    }
+
+    function activateGlow(cardEl) {
+      var cards = document.getElementsByClassName("sys-card");
+      for (var i = 0; i < cards.length; i++) cards[i].classList.remove("glow-active");
+      cardEl.classList.add("glow-active");
+    }
+
+    function switchTab(tabId, navId) {
+      document.getElementById("tabProfile").style.display = "none";
+      document.getElementById("tabQuests").style.display = "none";
+      document.getElementById("tabDungeons").style.display = "none";
+      var target = document.getElementById(tabId);
+      target.style.display = "block";
+      activateGlow(target);
+
+      document.getElementById("navProf").classList.remove("active");
+      document.getElementById("navQuest").classList.remove("active");
+      document.getElementById("navDung").classList.remove("active");
+      document.getElementById(navId).classList.add("active");
+    }
+
+    var knightAvatars = ["⚔️", "🛡️", "🐺", "🥷", "🏹", "🦅", "👑"];
+    function cycleAvatar() {
+      var idx = knightAvatars.indexOf(hunterData.avatar);
+      var nextAvatar = knightAvatars[(idx + 1) % knightAvatars.length];
+      if (nextAvatar === "👑" && !hunterData.isOwner) nextAvatar = knightAvatars[0];
+      hunterData.avatar = nextAvatar;
+      saveHunter();
+      updateUI();
+    }
+
+    function getRankName(lvl) {
+      if (lvl >= 90) return "Shadow Monarch 👑";
+      if (lvl >= 30) return "S-Rank 🔥";
+      if (lvl >= 20) return "A-Rank ⚡";
+      if (lvl >= 15) return "B-Rank 🛡️";
+      if (lvl >= 10) return "C-Rank ⚔️";
+      if (lvl >= 5) return "D-Rank 🗡️";
+      return "E-Rank";
+    }
+
+    function updateUI() {
+      var maxXp = hunterData.level * 100;
+      document.getElementById("avatarDisplay").innerHTML = hunterData.avatar;
+      document.getElementById("profName").innerHTML = hunterData.name;
+      document.getElementById("profTitle").innerHTML = hunterData.title;
+      document.getElementById("profLvl").innerHTML = hunterData.level;
+      document.getElementById("profRank").innerHTML = getRankName(hunterData.level);
+      document.getElementById("profXpText").innerHTML = hunterData.xp + " / " + maxXp;
+      document.getElementById("profXpFill").style.width = Math.min(100, (hunterData.xp / maxXp) * 100) + "%";
+      document.getElementById("profPts").innerHTML = hunterData.pts;
+      document.getElementById("statStr").innerHTML = hunterData.str;
+      document.getElementById("statAgi").innerHTML = hunterData.agi;
+      document.getElementById("statVit").innerHTML = hunterData.vit;
+      document.getElementById("statInt").innerHTML = hunterData.int;
+
+      var maxMap = { q1:100, q2:100, q3:100, q4:30, q5:3, q6:30, q7:60, q8:20, q9:45, q10:8 };
+      for (var k in maxMap) {
+        var val = hunterData.quests[k] || 0;
+        document.getElementById("val_" + k).innerHTML = val;
+        document.getElementById("row_" + k).classList.toggle("done", val >= maxMap[k]);
+      }
+    }
+    function addStat(s) {
+      if (hunterData.pts <= 0) { alert("لا توجد نقاط قدرات متاحة!"); return; }
+      hunterData.pts--;
+      hunterData[s]++;
+      saveHunter();
+      updateUI();
+    }
+
+    var HOURS_42_MS = 42 * 60 * 60 * 1000;
+    function check42HourReset() {
+      var now = Date.now();
+      if (now - hunterData.lastReset >= HOURS_42_MS) {
+        hunterData.quests = { q1:0, q2:0, q3:0, q4:0, q5:0, q6:0, q7:0, q8:0, q9:0, q10:0 };
+        hunterData.lastReset = now;
+        saveHunter();
+      }
+    }
+
+    setInterval(function() {
+      if (!hunterData) return;
+      var rem = HOURS_42_MS - (Date.now() - hunterData.lastReset);
+      if (rem <= 0) { check42HourReset(); updateUI(); return; }
+      var h = Math.floor(rem / 3600000);
+      var m = Math.floor((rem % 3600000) / 60000);
+      var s = Math.floor((rem % 60000) / 1000);
+      document.getElementById("reset42Timer").innerHTML =
+        (h < 10 ? "0"+h : h) + ":" + (m < 10 ? "0"+m : m) + ":" + (s < 10 ? "0"+s : s);
+    }, 1000);
+
+    var questDetails = {
+      q1: { name: "تمرين الضغط (+10 عدات)", time: 90, xp: 30, penalty: "الجري لمسافة 2 كم" },
+      q2: { name: "تمرين البطن (+10 عدات)", time: 90, xp: 30, penalty: "الجري لمسافة 2 كم" },
+      q3: { name: "تمرين السكوات (+10 عدات)", time: 90, xp: 30, penalty: "الجري لمسافة 2.5 كم" },
+      q4: { name: "تمرين العقلة (+5 عدات)", time: 120, xp: 40, penalty: "الجري لمسافة 3 كم" },
+      q5: { name: "تمرين البلانك (دقيقة كاملة)", time: 75, xp: 35, penalty: "الجري لمسافة 2 كم" },
+      q6: { name: "الجري / الكارديو (5 دقائق)", time: 320, xp: 45, penalty: "الجري لمسافة 4 كم إضافية" },
+      q7: { name: "مذاكرة الدروس بتركيز (15 دقيقة)", time: 920, xp: 50, penalty: "الجري لمسافة 3 كم + حرمان من الراحة" },
+      q8: { name: "قراءة كتاب مفيد (5 صفحات)", time: 600, xp: 35, penalty: "الجري لمسافة 2 كم" },
+      q9: { name: "تدريب برمجة وكتابة كود (15 دقيقة)", time: 920, xp: 55, penalty: "الجري لمسافة 3 كم" },
+      q10: { name: "شرب كوب ماء صحي", time: 30, xp: 15, penalty: "الجري لمسافة 1 كم" }
+    };
+
+    var activeChal = null, chalInterval = null, chalRemaining = 0;
+
+    function stepQuest(key, step, max) {
+      if (hunterData.quests[key] >= max) { alert("✅ لقد أتممت هذا التمرين بالكامل بالفعل!"); return; }
+      var info = questDetails[key];
+      activeChal = { key: key, step: step, max: max, info: info };
+      chalRemaining = info.time;
+
+      document.getElementById("chalTitle").innerHTML = info.name;
+      document.getElementById("chalRank").innerHTML = getRankName(hunterData.level);
+      document.getElementById("chalXp").innerHTML = "+" + info.xp + " XP";
+      document.getElementById("chalPenaltyText").innerHTML = "⚠️ عقوبة التأخير: " + info.penalty + "!";
+      updateChalClock();
+
+      document.getElementById("btnStartChal").style.display = "block";
+      document.getElementById("btnFinishChal").style.display = "none";
+      document.getElementById("questChallengeModal").style.display = "flex";
+    }
+
+    function updateChalClock() {
+      var m = Math.floor(chalRemaining / 60);
+      var s = chalRemaining % 60;
+      document.getElementById("chalTimerDisplay").innerHTML = (m < 10 ? "0"+m : m) + ":" + (s < 10 ? "0"+s : s);
+    }
+
+    function startChallengeTimer() {
+      document.getElementById("btnStartChal").style.display = "none";
+      document.getElementById("btnFinishChal").style.display = "block";
+      clearInterval(chalInterval);
+      chalInterval = setInterval(function() {
+        chalRemaining--;
+        updateChalClock();
+        if (chalRemaining <= 0) {
+          clearInterval(chalInterval);
+          playAnimeSystemDing();
+          alert("🚨 [تحذير العقوبة]: انتهى الوقت المحدد!\nعقوبتك الإجبارية الآن: " + activeChal.info.penalty + "!");
+          closeChallengeModal();
+        }
+      }, 1000);
+    }
+
+    function finishChallenge() {
+      clearInterval(chalInterval);
+      hunterData.quests[activeChal.key] = Math.min(activeChal.max, hunterData.quests[activeChal.key] + activeChal.step);
+      gainXp(activeChal.info.xp, 0);
+      alert("⚡ أحسنت أيها الصياد! أتممت التمرين في الوقت المحدد وحصلت على +" + activeChal.info.xp + " XP!");
+      closeChallengeModal();
+    }
+
+    function closeChallengeModal() {
+      clearInterval(chalInterval);
+      document.getElementById("questChallengeModal").style.display = "none";
+    }
+
+    function gainXp(xpAdd, ptsAdd) {
+      hunterData.xp += xpAdd;
+      hunterData.pts += ptsAdd;
+      var maxXp = hunterData.level * 100;
+      while (hunterData.xp >= maxXp) {
+        hunterData.xp -= maxXp;
+        hunterData.level++;
+        maxXp = hunterData.level * 100;
+      }
+      saveHunter();
+      updateUI();
+    }
+
+    function claimAllQuests() {
+      var maxMap = { q1:100, q2:100, q3:100, q4:30, q5:3, q6:30, q7:60, q8:20, q9:45, q10:8 };
+      var completedCount = 0;
+      for (var k in maxMap) {
+        if (hunterData.quests[k] >= maxMap[k]) { completedCount++; hunterData.quests[k] = 0; }
+      }
+      if (completedCount === 0) { alert("⚠️ أكمل مهمة واحدة على الأقل لاستلام مكافأتها!"); return; }
+      gainXp(completedCount * 40, completedCount);
+      alert("⚡ مبروك! أتممت " + completedCount + " مهام وحصلت على +" + (completedCount * 40) + " XP و +" + completedCount + " نقاط!");
+    }
+
+        var dungeonTimes = {
+      "مغارة الذئاب": 300,
+      "معبد الكارتينون": 900,
+      "قلعة الشياطين": 1800
+    };
+
+    var activeDung = null, dungInterval = null, dungRemaining = 0;
+
+    function clearDungeon(name, xpRew, ptsRew) {
+      var allowedSec = dungeonTimes[name] || 300;
+      activeDung = { name: name, xp: xpRew, pts: ptsRew };
+      dungRemaining = allowedSec;
+
+      document.getElementById("dungChalTitle").innerHTML = name;
+      document.getElementById("dungChalXp").innerHTML = "+" + xpRew + " XP و +" + ptsRew + " نقاط";
+      updateDungClock();
+
+      document.getElementById("btnStartDung").style.display = "block";
+      document.getElementById("btnFinishDung").style.display = "none";
+      document.getElementById("dungeonChallengeModal").style.display = "flex";
+    }
+
+    function updateDungClock() {
+      var m = Math.floor(dungRemaining / 60);
+      var s = dungRemaining % 60;
+      document.getElementById("dungTimerDisplay").innerHTML = (m < 10 ? "0"+m : m) + ":" + (s < 10 ? "0"+s : s);
+    }
+
+    function startDungeonTimer() {
+      document.getElementById("btnStartDung").style.display = "none";
+      document.getElementById("btnFinishDung").style.display = "block";
+      clearInterval(dungInterval);
+      dungInterval = setInterval(function() {
+        dungRemaining--;
+        updateDungClock();
+        if (dungRemaining <= 0) {
+          clearInterval(dungInterval);
+          playAnimeSystemDing();
+          if (hunterData.level > 1) {
+            hunterData.level--;
+            saveHunter();
+            updateUI();
+            alert("💀 انتهى الوقت! نقص مستواك بمقدار 1 إلى Level " + hunterData.level + "!");
+          } else {
+            alert("💀 انتهى وقت المغارة! حاول مرة أخرى.");
+          }
+          closeDungeonModal();
+        }
+      }, 1000);
+    }
+
+    function finishDungeon() {
+      clearInterval(dungInterval);
+      gainXp(activeDung.xp, activeDung.pts);
+      alert("⛩️ كفو يا صياد! خلصت [" + activeDung.name + "] قبل انتهاء الوقت وحصلت على +" + activeDung.xp + " XP!");
+      closeDungeonModal();
+    }
+
+    function closeDungeonModal() {
+      clearInterval(dungInterval);
+      document.getElementById("dungeonChallengeModal").style.display = "none";
+    }
+
+
+    function openSettings() {
+      document.getElementById("setNewName").value = hunterData.name;
+      document.getElementById("setNewPass").value = "";
+      document.getElementById("setNewTitle").value = hunterData.isOwner ? "king" : hunterData.title;
+      document.getElementById("setTitleWarn").innerHTML = "";
+      document.getElementById("settingsModal").style.display = "flex";
+    }
+
+    function closeSettings() { document.getElementById("settingsModal").style.display = "none"; }
+
+    function checkSettingsTitle() {
+      var sel = document.getElementById("setNewTitle");
+      if (sel.value === "king" && !hunterData.isOwner) {
+        document.getElementById("setTitleWarn").innerHTML = "⛔ هذا اللقب مخصص للملك / صانع اللعبة فقط!";
+        sel.value = hunterData.title;
+      } else {
+        document.getElementById("setTitleWarn").innerHTML = "";
+      }
+    }
+
+    function saveSettings() {
+      var newN = document.getElementById("setNewName").value.trim();
+      var newP = document.getElementById("setNewPass").value.trim();
+      var newT = document.getElementById("setNewTitle").value;
+
+      if (newN !== "" && !hunterData.isOwner) {
+        if (newN === "محمد برج" || newN === "محمد") { alert("⛔ لا يمكن استخدام اسم المالك!"); return; }
+        try { localStorage.removeItem("hunter_acc_" + currentUser); } catch(e) {}
+        currentUser = newN;
+        hunterData.name = newN;
+        try { localStorage.setItem("last_logged_hunter", newN); } catch(e) {}
+      }
+      if (newP !== "") {
+        hunterData.pass = newP;
+        if (hunterData.isOwner) OWNER_PASS = newP;
+      }
+      if (!hunterData.isOwner) hunterData.title = newT;
+      saveHunter();
+      updateUI();
+      closeSettings();
+      alert("✅ تم حفظ الإعدادات بنجاح!");
+    }
+
+    function toggleTheme() { document.body.classList.toggle("light-mode"); }
+
+    function logoutUser() {
+      currentUser = null; hunterData = null;
+      closeSettings();
+      document.getElementById("mainApp").style.display = "none";
+      document.getElementById("bottomNav").style.display = "none";
+      document.getElementById("authUser").value = "";
+      document.getElementById("authPass").value = "";
+      document.getElementById("authSubtitle").innerHTML = "سجّل دخولك بحساب آخر أو أنشئ حساباً جديداً";
+      document.getElementById("authScreen").style.display = "block";
+    }
+        // التأكد من وجود الفلوس والطاقة والصلابة لأي حساب
+    function ensureStats() {
+      if (hunterData.gold === undefined) hunterData.gold = hunterData.isOwner ? 9999 : 100;
+      if (hunterData.energy === undefined) hunterData.energy = 100;
+      if (hunterData.stamina === undefined) hunterData.stamina = 100;
+    }
+
+    function updateUI() {
+      ensureStats();
+      var maxXp = hunterData.level * 100;
+      document.getElementById("avatarDisplay").innerHTML = hunterData.avatar;
+      document.getElementById("profName").innerHTML = hunterData.name;
+      document.getElementById("profTitle").innerHTML = hunterData.title;
+      document.getElementById("profLvl").innerHTML = hunterData.level;
+      document.getElementById("profRank").innerHTML = getRankName(hunterData.level);
+      document.getElementById("profXpText").innerHTML = hunterData.xp + " / " + maxXp;
+      document.getElementById("profXpFill").style.width = Math.min(100, (hunterData.xp / maxXp) * 100) + "%";
+      document.getElementById("profPts").innerHTML = hunterData.pts;
+      document.getElementById("statStr").innerHTML = hunterData.str;
+      document.getElementById("statAgi").innerHTML = hunterData.agi;
+      document.getElementById("statVit").innerHTML = hunterData.vit;
+      document.getElementById("statInt").innerHTML = hunterData.int;
+
+      // تحديث الفلوس والطاقة والصلابة
+      document.getElementById("profGold").innerHTML = hunterData.gold;
+      document.getElementById("profEnergy").innerHTML = hunterData.energy;
+      document.getElementById("profStamina").innerHTML = hunterData.stamina;
+      if (document.getElementById("elixirGoldBal")) {
+        document.getElementById("elixirGoldBal").innerHTML = hunterData.gold;
+      }
+
+      var maxMap = { q1:100, q2:100, q3:100, q4:30, q5:3, q6:30, q7:60, q8:20, q9:45, q10:8 };
+      for (var k in maxMap) {
+        var val = hunterData.quests[k] || 0;
+        document.getElementById("val_" + k).innerHTML = val;
+        document.getElementById("row_" + k).classList.toggle("done", val >= maxMap[k]);
+      }
+    }
+
+    // إتمام التمرين: يستهلك طاقة وصلابة ويعطي XP وفلوس
+    function finishChallenge() {
+      ensureStats();
+      if (hunterData.energy < 15 || hunterData.stamina < 10) {
+        clearInterval(chalInterval);
+        closeChallengeModal();
+        alert("⚠️ طاقتك أو صلابتك منخفضة جداً! اذهب إلى [🧪 الإكسير] واشترِ إكسير طاقة لتكمل التمرين.");
+        return;
+      }
+      clearInterval(chalInterval);
+      hunterData.energy = Math.max(0, hunterData.energy - 15);
+      hunterData.stamina = Math.max(0, hunterData.stamina - 10);
+      var goldEarned = Math.floor(activeChal.info.xp * 0.8);
+      hunterData.gold += goldEarned;
+
+      hunterData.quests[activeChal.key] = Math.min(activeChal.max, hunterData.quests[activeChal.key] + activeChal.step);
+      gainXp(activeChal.info.xp, 0);
+      alert("⚡ أحسنت! كسبت +" + activeChal.info.xp + " XP و +" + goldEarned + " 🪙\n(استهلكت 15% طاقة و 10% صلابة)");
+      closeChallengeModal();
+    }
+
+    function claimAllQuests() {
+      ensureStats();
+      var maxMap = { q1:100, q2:100, q3:100, q4:30, q5:3, q6:30, q7:60, q8:20, q9:45, q10:8 };
+      var completedCount = 0;
+      for (var k in maxMap) {
+        if (hunterData.quests[k] >= maxMap[k]) { completedCount++; hunterData.quests[k] = 0; }
+      }
+      if (completedCount === 0) { alert("⚠️ أكمل مهمة واحدة على الأقل لاستلام مكافأتها!"); return; }
+      var bonusGold = completedCount * 50;
+      hunterData.gold += bonusGold;
+      gainXp(completedCount * 40, completedCount);
+      alert("⚡ مبروك! أتممت " + completedCount + " مهام وكسبت +" + (completedCount * 40) + " XP و +" + bonusGold + " 🪙!");
+    }
+
+    // المغارات: أوقات لـ 6 مغارات + مكافآت فلوس
+    var dungeonTimes = {
+      "مغارة الذئاب": 300,
+      "عرين العناكب": 480,
+      "معبد الكارتينون": 900,
+      "بوابة الجليد": 1500,
+      "قلعة الأورك الحمر": 1800,
+      "قصر الشياطين": 2400
+    };
+
+    var activeDung = null, dungInterval = null, dungRemaining = 0;
+
+    function clearDungeon(name, xpRew, ptsRew, goldRew) {
+      ensureStats();
+      if (hunterData.energy < 25 || hunterData.stamina < 20) {
+        alert("⚠️ طاقتك أقل من 25%! اشترِ إكسير شفاء وطاقة قبل دخول المغارة.");
+        return;
+      }
+      var allowedSec = dungeonTimes[name] || 300;
+      activeDung = { name: name, xp: xpRew, pts: ptsRew, gold: goldRew || 100 };
+      dungRemaining = allowedSec;
+
+      document.getElementById("dungChalTitle").innerHTML = name;
+      document.getElementById("dungChalXp").innerHTML = "+" + xpRew + " XP | +" + activeDung.gold + " 🪙";
+      updateDungClock();
+
+      document.getElementById("btnStartDung").style.display = "block";
+      document.getElementById("btnFinishDung").style.display = "none";
+      document.getElementById("dungeonChallengeModal").style.display = "flex";
+    }
+
+    function finishDungeon() {
+      clearInterval(dungInterval);
+      hunterData.energy = Math.max(0, hunterData.energy - 25);
+      hunterData.stamina = Math.max(0, hunterData.stamina - 20);
+      hunterData.gold += activeDung.gold;
+      gainXp(activeDung.xp, activeDung.pts);
+      alert("⛩️ كفو يا صياد! خلصت [" + activeDung.name + "] وكسبت +" + activeDung.xp + " XP و +" + activeDung.gold + " 🪙!");
+      closeDungeonModal();
+    }
+
+    function drinkElixir(name, cost, effectType, amount) {
+      ensureStats();
+      if (hunterData.gold < cost) {
+        alert("⚠️ رصيدك من الذهب غير كافٍ! تحتاج " + cost + " 🪙 (أكمل مهام أو مغارات لجمع الذهب).");
+        return;
+      }
+      hunterData.gold -= cost;
+
+      if (effectType === "energy_fill") hunterData.energy = 100;
+      else if (effectType === "stamina_fill") hunterData.stamina = 100;
+      else if (effectType === "both_fill") { hunterData.energy = 100; hunterData.stamina = 100; }
+      else if (effectType === "king_blood") {
+        hunterData.energy = 100; hunterData.stamina = 100;
+        hunterData.str += amount; hunterData.agi += amount;
+        hunterData.vit += amount; hunterData.int += amount;
+      } else {
+        hunterData[effectType] += amount;
+      }
+
+      saveHunter();
+      updateUI();
+      alert("🧪 شربت [" + name + "] بنجاح! تم تجديد طاقتك وقدراتك!");
+    }
+    function switchTab(tabId, navId) {
+          document.getElementById("tabProfile").style.display = "none";
+                document.getElementById("tabQuests").style.display = "none";
+                      document.getElementById("tabDungeons").style.display = "none";
+                            document.getElementById("tabElixir").style.display = "none";
+
+                                  var target = document.getElementById(tabId);
+                                              target.style.display = (window.innerWidth >= 900 && tabId !== "tabProfile") ? "grid" : "block";
+
+                                              activateGlow(target);
+
+                                                    document.getElementById("navProf").classList.remove("active");
+                                                          document.getElementById("navQuest").classList.remove("active");
+                                                                document.getElementById("navDung").classList.remove("active");
+                                                                      document.getElementById("navElix").classList.remove("active");
+                                                                            document.getElementById(navId).classList.add("active");
+
+                                                                                  if (tabId === "tabElixir") {
+                                                                                          ensureStats();
+                                                                                                  document.getElementById("elixirGoldBal").innerHTML = hunterData.gold;
+                                                                                                        }
+                                                                                                            }
+
+     // 1. حماية سرية المالك عند كتابة باسورد خطأ
+    function handleAuth() {
+      var u = document.getElementById("authUser").value.trim();
+      var p = document.getElementById("authPass").value.trim();
+      if (u === "" || p === "") { alert("⚠️ اكتب الاسم وكلمة السر!"); return; }
+
+      var isKingName = (u === "محمد برج" || u === "محمد" || u.toLowerCase() === "mohamed" || u.toLowerCase() === "elborg");
+      if (isKingName) {
+        // رسالة تمويه عامة لو الباسورد غلط بدون كشف هوية المالك
+        if (p !== OWNER_PASS) {
+          alert("❌ اسم الصياد أو كلمة السر غير صحيحة!");
+          return;
+        }
+        currentUser = "محمد برج";
+        var savedOwner = null;
+        try { savedOwner = localStorage.getItem("hunter_acc_محمد برج"); } catch(e) {}
+        if (savedOwner) {
+          hunterData = JSON.parse(savedOwner);
+          hunterData.isOwner = true;
+          hunterData.title = "👑 ملك الظلال / صانع النظام";
+          hunterData.avatar = "👑";
+          if (hunterData.level < 99) hunterData.level = 99;
+        } else {
+          hunterData = {
+            name: "محمد برج", pass: OWNER_PASS, title: "👑 ملك الظلال / صانع النظام", avatar: "👑",
+            level: 99, xp: 0, pts: 50, str: 99, agi: 99, vit: 99, int: 99, isOwner: true,
+            quests: { q1:0, q2:0, q3:0, q4:0, q5:0, q6:0, q7:0, q8:0, q9:0, q10:0 },
+            lastReset: Date.now()
+          };
+        }
+        saveHunter();
+        try { localStorage.setItem("last_logged_hunter", "محمد برج"); } catch(e) {}
+        document.getElementById("authScreen").style.display = "none";
+        alert("👑 تم التحقق من الهوية: أهلاً بعودتك أيها الملك وصانع النظام!");
+        enterApp();
+        return;
+      }
+
+      var storageKey = "hunter_acc_" + u, savedRaw = null;
+      try { savedRaw = localStorage.getItem(storageKey); } catch(e) {}
+
+      if (isRegisterMode) {
+        if (savedRaw) { alert("⚠️ هذا الاسم مستخدم بالفعل! اختر اسماً آخر."); return; }
+        currentUser = u;
+        hunterData = {
+          name: u, pass: p, title: "صياد مبتدئ 🗡️", avatar: "⚔️",
+          level: 1, xp: 0, pts: 3, str: 10, agi: 10, vit: 10, int: 10, isOwner: false,
+          quests: { q1:0, q2:0, q3:0, q4:0, q5:0, q6:0, q7:0, q8:0, q9:0, q10:0 },
+          lastReset: Date.now()
+        };
+        saveHunter();
+        try { localStorage.setItem("last_logged_hunter", u); } catch(e) {}
+        document.getElementById("authScreen").style.display = "none";
+        document.getElementById("introStep1").style.display = "flex";
+      } else {
+        if (!savedRaw) { alert("❌ اسم الصياد أو كلمة السر غير صحيحة!"); return; }
+        var parsed = JSON.parse(savedRaw);
+        if (parsed.pass !== p) { alert("❌ اسم الصياد أو كلمة السر غير صحيحة!"); return; }
+        currentUser = u; hunterData = parsed;
+        try { localStorage.setItem("last_logged_hunter", u); } catch(e) {}
+        document.getElementById("authScreen").style.display = "none";
+        enterApp();
+      }
+    }
+
+    // 2. نافذة تأكيد شراء الإكسير (أجل / لا أريد)
+    var pendingElixir = null;
+
+    function drinkElixir(name, cost, effectType, amount) {
+      ensureStats();
+      if (hunterData.gold < cost) {
+        alert("⚠️ رصيدك من الذهب غير كافٍ! تحتاج " + cost + " 🪙.");
+        return;
+      }
+      pendingElixir = { name: name, cost: cost, effectType: effectType, amount: amount };
+      document.getElementById("elixConfirmText").innerHTML = "هل أنت متأكد أنك تريد شراء [" + name + "]؟";
+      document.getElementById("elixConfirmPrice").innerHTML = "سيتم خصم: " + cost + " 🪙 من رصيدك";
+      document.getElementById("elixirConfirmModal").style.display = "flex";
+    }
+
+    function confirmElixirPurchase() {
+      if (!pendingElixir) return;
+      var item = pendingElixir;
+      hunterData.gold -= item.cost;
+
+      if (item.effectType === "energy_fill") hunterData.energy = 100;
+      else if (item.effectType === "stamina_fill") hunterData.stamina = 100;
+      else if (item.effectType === "both_fill") { hunterData.energy = 100; hunterData.stamina = 100; }
+      else if (item.effectType === "king_blood") {
+        hunterData.energy = 100; hunterData.stamina = 100;
+        hunterData.str += item.amount; hunterData.agi += item.amount;
+        hunterData.vit += item.amount; hunterData.int += item.amount;
+      } else {
+        hunterData[item.effectType] += item.amount;
+      }
+
+      saveHunter();
+      updateUI();
+      closeElixirConfirm();
+      alert("🧪 تم شراء وشرب [" + item.name + "] بنجاح!");
+    }
+
+    function closeElixirConfirm() {
+      pendingElixir = null;
+      document.getElementById("elixirConfirmModal").style.display = "none";
+    }
+    // استرجاع باسورد المالك المحفوظ عند فتح الصفحة أو عمل ريفريش
+        try {
+              var savedKingPass = localStorage.getItem("owner_custom_pass");
+                    if (savedKingPass) OWNER_PASS = savedKingPass;
+                        } catch(e) {}
+
+                            // حفظ الباسورد الجديد في ذاكرة المتصفح الدائمة عند تغييره من الإعدادات
+                                var oldSaveSettings = saveSettings;
+                                    saveSettings = function() {
+                                          var newP = document.getElementById("setNewPass").value.trim();
+                                                if (newP !== "" && hunterData && hunterData.isOwner) {
+                                                        OWNER_PASS = newP;
+                                                                try { localStorage.setItem("owner_custom_pass", newP); } catch(e) {}
+                                                                      }
+                                                                            oldSaveSettings();
+                                                                                };
+    // استرجاع اسم وباسورد المالك المحفوظين عند فتح الصفحة أو عمل ريفريش
+        var OWNER_NAME = "محمد برج";
+            try {
+                  var savedKingName = localStorage.getItem("owner_custom_name");
+                        var savedKingPass = localStorage.getItem("owner_custom_pass");
+                              if (savedKingName) OWNER_NAME = savedKingName;
+                                    if (savedKingPass) OWNER_PASS = savedKingPass;
+                                        } catch(e) {}
+
+                                            // دالة تسجيل الدخول المحدثة (تقبل الاسم الجديد فقط وتلغي القديم)
+                                                function handleAuth() {
+                                                      var u = document.getElementById("authUser").value.trim();
+                                                            var p = document.getElementById("authPass").value.trim();
+                                                                  if (u === "" || p === "") { alert("⚠️ اكتب الاسم وكلمة السر!"); return; }
+
+                                                                        // التحقق من المالك بالاسم المحفوظ حالياً فقط
+                                                                              if (u === OWNER_NAME) {
+                                                                                      if (p !== OWNER_PASS) {
+                                                                                                alert("❌ اسم الصياد أو كلمة السر غير صحيحة!");
+                                                                                                          return;
+                                                                                                                  }
+                                                                                                                          currentUser = OWNER_NAME;
+                                                                                                                                  var savedOwner = null;
+                                                                                                                                          try { savedOwner = localStorage.getItem("hunter_acc_" + OWNER_NAME); } catch(e) {}
+                                                                                                                                                  if (savedOwner) {
+                                                                                                                                                            hunterData = JSON.parse(savedOwner);
+                                                                                                                                                                      hunterData.name = OWNER_NAME;
+                                                                                                                                                                                hunterData.isOwner = true;
+                                                                                                                                                                                        } else {
+                                                                                                                                                                                                  hunterData = {
+                                                                                                                                                                                                              name: OWNER_NAME, pass: OWNER_PASS, title: "👑 ملك الظلال / صانع النظام", avatar: "👑",
+                                                                                                                                                                                                                          level: 99, xp: 0, pts: 50, str: 99, agi: 99, vit: 99, int: 99, isOwner: true,
+                                                                                                                                                                                                                                      quests: { q1:0, q2:0, q3:0, q4:0, q5:0, q6:0, q7:0, q8:0, q9:0, q10:0 },
+                                                                                                                                                                                                                                                  lastReset: Date.now()
+                                                                                                                                                                                                                                                            };
+                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                            saveHunter();
+                                                                                                                                                                                                                                                                                    try { localStorage.setItem("last_logged_hunter", OWNER_NAME); } catch(e) {}
+                                                                                                                                                                                                                                                                                            document.getElementById("authScreen").style.display = "none";
+                                                                                                                                                                                                                                                                                                    alert("👑 تم التحقق من الهوية: أهلاً بعودتك أيها الملك وصانع اللعبة (" + OWNER_NAME + ")!");
+
+                                                                                                                                                                                                                                                                                                            enterApp();
+                                                                                                                                                                                                                                                                                                                    return;
+                                                                                                                                                                                                                                                                                                                          }
+
+                                                                                                                                                                                                                                                                                                                                // باقي المستخدمين العاديين
+                                                                                                                                                                                                                                                                                                                                      var storageKey = "hunter_acc_" + u, savedRaw = null;
+                                                                                                                                                                                                                                                                                                                                            try { savedRaw = localStorage.getItem(storageKey); } catch(e) {}
+
+                                                                                                                                                                                                                                                                                                                                                  if (isRegisterMode) {
+                                                                                                                                                                                                                                                                                                                                                          if (savedRaw) { alert("⚠️ هذا الاسم مستخدم بالفعل! اختر اسماً آخر."); return; }
+                                                                                                                                                                                                                                                                                                                                                                  currentUser = u;
+                                                                                                                                                                                                                                                                                                                                                                          hunterData = {
+                                                                                                                                                                                                                                                                                                                                                                                    name: u, pass: p, title: "صياد مبتدئ 🗡️", avatar: "⚔️",
+                                                                                                                                                                                                                                                                                                                                                                                              level: 1, xp: 0, pts: 3, str: 10, agi: 10, vit: 10, int: 10, isOwner: false,
+                                                                                                                                                                                                                                                                                                                                                                                                        quests: { q1:0, q2:0, q3:0, q4:0, q5:0, q6:0, q7:0, q8:0, q9:0, q10:0 },
+                                                                                                                                                                                                                                                                                                                                                                                                                  lastReset: Date.now()
+                                                                                                                                                                                                                                                                                                                                                                                                                          };
+                                                                                                                                                                                                                                                                                                                                                                                                                                  saveHunter();
+                                                                                                                                                                                                                                                                                                                                                                                                                                          try { localStorage.setItem("last_logged_hunter", u); } catch(e) {}
+                                                                                                                                                                                                                                                                                                                                                                                                                                                  document.getElementById("authScreen").style.display = "none";
+                                                                                                                                                                                                                                                                                                                                                                                                                                                          document.getElementById("introStep1").style.display = "flex";
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                        if (!savedRaw) { alert("❌ اسم الصياد أو كلمة السر غير صحيحة!"); return; }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                var parsed = JSON.parse(savedRaw);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        if (parsed.pass !== p) { alert("❌ اسم الصياد أو كلمة السر غير صحيحة!"); return; }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                currentUser = u; hunterData = parsed;
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        try { localStorage.setItem("last_logged_hunter", u); } catch(e) {}
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                document.getElementById("authScreen").style.display = "none";
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        enterApp();
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  }
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      // دالة حفظ الإعدادات المحدثة (تحدّث الاسم جوه الملف الشخصي وتمسح القديم نهائياً)
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          function saveSettings() {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                var newN = document.getElementById("setNewName").value.trim();
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      var newP = document.getElementById("setNewPass").value.trim();
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            var newT = document.getElementById("setNewTitle").value;
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  if (newN !== "" && newN !== currentUser) {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          // مسح الحساب بالاسم القديم نهائياً
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  try { localStorage.removeItem("hunter_acc_" + currentUser); } catch(e) {}
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          currentUser = newN;
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  hunterData.name = newN;
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          try { localStorage.setItem("last_logged_hunter", newN); } catch(e) {}
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  if (hunterData.isOwner) {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            OWNER_NAME = newN;
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      try { localStorage.setItem("owner_custom_name", newN); } catch(e) {}
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    }
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          if (newP !== "") {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  hunterData.pass = newP;
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          if (hunterData.isOwner) {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    OWNER_PASS = newP;
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              try { localStorage.setItem("owner_custom_pass", newP); } catch(e) {}
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            }
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  if (!hunterData.isOwner) {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          hunterData.title = newT;
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                }
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      saveHunter();
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            updateUI();
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  closeSettings();
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        alert("✅ تم تحديث الاسم وكلمة السر بنجاح! اسمك الآن: " + hunterData.name);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            }
+    // تحديث موسيقى المغارة: أوضح سنة + هادية + فيها جو تخويف وغموض سينمائي
+        function startDungeonMusic() {
+              try {
+                      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                              if (audioCtx.state === "suspended") audioCtx.resume();
+                                      if (bgMusicPlaying) return;
+                                              bgMusicPlaying = true;
+
+                                                      // نغمات غامضة ومخيفة ببطء (D Phrygian Dark Scale)
+                                                              var melody = [146.83, 155.56, 130.81, 110.00, 116.54, 146.83, 98.00, 110.00];
+                                                                      var step = 0;
+
+                                                                              bgMusicTimer = setInterval(function() {
+                                                                                        if (!bgMusicPlaying) return;
+                                                                                                  var now = audioCtx.currentTime;
+
+                                                                                                            // 1. النغمة الأساسية الهادية والغامضة
+                                                                                                                      var osc = audioCtx.createOscillator();
+                                                                                                                                var gain = audioCtx.createGain();
+                                                                                                                                          osc.type = "sine";
+                                                                                                                                                    osc.frequency.setValueAtTime(melody[step % melody.length], now);
+
+                                                                                                                                                              gain.gain.setValueAtTime(0.001, now);
+                                                                                                                                                                        gain.gain.linearRampToValueAtTime(0.11, now + 0.4); // أعلى سنة وهادية
+                                                                                                                                                                                  gain.gain.exponentialRampToValueAtTime(0.001, now + 1.8);
+
+                                                                                                                                                                                            osc.connect(gain);
+                                                                                                                                                                                                      gain.connect(audioCtx.destination);
+                                                                                                                                                                                                                osc.start(now);
+                                                                                                                                                                                                                          osc.stop(now + 1.85);
+
+                                                                                                                                                                                                                                    // 2. طبقة باس عميقة بتدي سنة تخويف كل نغمتين
+                                                                                                                                                                                                                                              if (step % 2 === 0) {
+                                                                                                                                                                                                                                                          var sub = audioCtx.createOscillator();
+                                                                                                                                                                                                                                                                      var subGain = audioCtx.createGain();
+                                                                                                                                                                                                                                                                                  sub.type = "triangle";
+                                                                                                                                                                                                                                                                                              sub.frequency.setValueAtTime(55.00, now); // نغمة A1 عميقة جداً
+
+                                                                                                                                                                                                                                                                                                          subGain.gain.setValueAtTime(0.001, now);
+                                                                                                                                                                                                                                                                                                                      subGain.gain.linearRampToValueAtTime(0.08, now + 0.5);
+                                                                                                                                                                                                                                                                                                                                  subGain.gain.exponentialRampToValueAtTime(0.001, now + 2.2);
+
+                                                                                                                                                                                                                                                                                                                                              sub.connect(subGain);
+                                                                                                                                                                                                                                                                                                                                                          subGain.connect(audioCtx.destination);
+                                                                                                                                                                                                                                                                                                                                                                      sub.start(now);
+                                                                                                                                                                                                                                                                                                                                                                                  sub.stop(now + 2.25);
+                                                                                                                                                                                                                                                                                                                                                                                            }
+
+                                                                                                                                                                                                                                                                                                                                                                                                      step++;
+                                                                                                                                                                                                                                                                                                                                                                                                              }, 1500);
+                                                                                                                                                                                                                                                                                                                                                                                                                    } catch(e) {}
+                                                                                                                                                                                                                                                                                                                                                                                                                        }
+      // موسيقى المغارة: موزونة (واضحة ومسموعة وهادية في نفس الوقت)
+    function startDungeonMusic() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        if (bgMusicPlaying) return;
+        bgMusicPlaying = true;
+
+        var melody = [293.66, 311.13, 261.63, 220.00, 233.08, 293.66, 196.00, 220.00];
+        var step = 0;
+
+        bgMusicTimer = setInterval(function() {
+          if (!bgMusicPlaying) return;
+          var now = audioCtx.currentTime;
+
+          // 1. النغمة الأساسية (تم تخفيفها سنة إلى 0.22)
+          var osc = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(melody[step % melody.length], now);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.22, now + 0.3);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 1.7);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 1.75);
+
+          // 2. طبقة الرهبة والغموض (تم تخفيفها سنة إلى 0.15)
+          if (step % 2 === 0) {
+            var sub = audioCtx.createOscillator();
+            var subGain = audioCtx.createGain();
+            sub.type = "sine";
+            sub.frequency.setValueAtTime(146.83, now);
+
+            subGain.gain.setValueAtTime(0.001, now);
+            subGain.gain.linearRampToValueAtTime(0.15, now + 0.4);
+            subGain.gain.exponentialRampToValueAtTime(0.001, now + 2.0);
+
+            sub.connect(subGain);
+            subGain.connect(audioCtx.destination);
+            sub.start(now);
+            sub.stop(now + 2.05);
+          }
+
+          step++;
+        }, 1400);
+      } catch(e) {}
+    }
+
+ </script>
+</body>
+</html>
+
+

@@ -1,0 +1,17 @@
+{
+      "name": "Hunter System | نظام الصيادين",
+        "short_name": "Hunter System",
+          "start_url": "index.html",
+            "display": "standalone",
+              "background_color": "#090612",
+                "theme_color": "#a855f7",
+                  "orientation": "portrait",
+                    "icons": [
+                        {
+                              "src": "https://flaticon.com",
+                                    "sizes": "512x512",
+                                          "type": "image/png"
+                                              }
+                                                ]
+                                                }
+
