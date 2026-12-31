@@ -1,17 +1,15 @@
 {
-      "name": "Hunter System | نظام الصيادين",
-        "short_name": "Hunter System",
-          "start_url": "index.html",
-            "display": "standalone",
-              "background_color": "#090612",
-                "theme_color": "#a855f7",
-                  "orientation": "portrait",
-                    "icons": [
-                        {
-                              "src": "https://flaticon.com",
-                                    "sizes": "512x512",
-                                          "type": "image/png"
-                                              }
-                                                ]
-                                                }
-
+  "name": "The System",
+  "short_name": "The System",
+  "start_url": "/my-app/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    {
+      "src": "icon.jpeg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
